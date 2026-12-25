@@ -86,3 +86,34 @@ function quadPose(c,P,a,K,T){const q=c.spec.quad,cat=c.spec.cat,ang=(h,L=q.L)=>-
   if(a==='pounce'){const u=clamp(c.at/.6),s=Math.sin(u*Math.PI);P.up=s*.38;P.br-=Math.cos(u*Math.PI)*.4;P.fl=P.fr=-s*1.1;P.hl=P.hr=s*.9;return 1}
   if(a==='binky'){const u=clamp(c.at/.7),s=Math.sin(u*Math.PI);P.up=s*.3;P.spin=Math.sin(u*Math.PI*2)*.5;P.fl=P.fr=-s*.8;P.hl=P.hr=s*.6;return 1}
   return 0}
+
+/* ───── オスの たまたま ─────
+   毛の生えた体とは べつの部品にして、おしりの下に ぶらさげる。体の動きの はやさの変化で ゆれる */
+const TAMA={
+  /* o=さがしはじめの点 d=さがす向き r=大きさ x=左右の間 l=ぶらさがる長さ fz=毛の長さ（うさぎと犬は ほとんど 毛がない） */
+  bunny:(s,o)=>({o:[0,s.bones.body[1][1]-.02,s.bones.body[1][2]-.16],d:[0,-.5,-1],r:[.04,.062,.045],x:.043,l:.045,fz:0,c:mix3(PINK,hex((COATS[o.coat]||COATS.cream).c),o.coat==='white'?.1:.38)}),
+  dog:(s,k)=>{const d=DOGS[k]||DOGS.shiba,z=d.rx/.15;return{o:[0,s.quad.by,s.quad.zb+.02],d:[0,-.75,-.8],r:[.035*z,.045*z,.04*z],x:.031*z,l:.05*z,fz:0,c:mix3(hex(d.k),hex('#c08a78'),d.mask?.5:.42)}},
+  cat:(s,k)=>{const d=CATS[k]||CATS.kiji;return{o:[0,s.quad.by-.01,s.quad.zb],d:[0,-.42,-1],r:[.036,.038,.037],x:.031,l:.026,fz:.02,c:d.tab?mix3(hex(d.c),hex(d.u),.35):hex(d.point||d.cal?d.s:d.c)}},
+  hamster:(s,v)=>({o:s.bones.body[1],d:[0,-.62,-1],r:[.062,.078,.082],x:.052,l:.03,fz:.02,c:mix3(PINK,hex({gray:'#cfcac6',white:'#f6ece0'}[v]||'#f0d2a8'),.45)})};
+const tamaGeo={};
+class Tama{
+  constructor(c,kind,opt){this.c=c;this.kind=kind;const t=this.t=TAMA[kind](c.spec,opt),n=kind+JSON.stringify([t.c,t.r]);let G=tamaGeo[n];
+    if(!G){G=tamaGeo[n]=new THREE.SphereGeometry(1,24,18);const p=G.attributes.position,k=p.count,co=new Float32Array(k*3),f=new Float32Array(k),cb=new Float32Array(k*3);for(let i=0;i<k;i++){const y=p.getY(i),w=1+(y<0?.06:-.16*y);p.setXYZ(i,p.getX(i)*t.r[0]*w,y*t.r[1],p.getZ(i)*t.r[2]*w);co.set(t.c.map(v=>v*(.86+.14*(1-y)/2)),i*3);f[i]=1;cb.set([0,-.6,-.3],i*3)}G.computeVertexNormals();G.setAttribute('color',new THREE.BufferAttribute(co,3));G.setAttribute('fur',new THREE.BufferAttribute(f,1));G.setAttribute('comb',new THREE.BufferAttribute(cb,3));G.computeBoundingSphere()}
+    const p=c.cast(t.o,t.d);this.h=new THREE.Group();c.on('body',this.h,[0,p[1],p[2]]);this.y0=this.h.position.y;this.up=0;this.b=[];
+    const M=Tama.m||(Tama.m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72}));
+    for(const s of[1,-1]){const g=new THREE.Group(),m=new THREE.Mesh(G,M);g.position.x=s*t.x;m.position.y=-t.l;m.castShadow=m.receiveShadow=true;g.add(m);if(t.fz){const fm=furMat({len:t.fz,den:150,thick:.6,lay:.7,skin:false}),sg=shellGeo(G);fm.userData.u.uN.value=8;sg.instanceCount=8;const sh=new THREE.Mesh(sg,fm);sh.renderOrder=2;m.add(sh)}this.h.add(g);this.b.push({g,m,s,a:0,va:0,e:0,ve:0,q:0,vq:0,k:s>0?118:104})}
+    this.p=null;this.v=V3();this.w=V3()}
+  center(){return this.w}
+  /* さわられて ぷるん */
+  poke(){for(const b of this.b){b.va+=6+Math.random()*3;b.ve+=b.s*(3+Math.random()*3);b.vq-=3.5}}
+  step(dt){if(!(dt>0))return;const c=this.c,k=c.g.scale.x,w=this.h.getWorldPosition(this.w);let ax=0,ay=0,az=0;
+    if(this.p){const v=V3().subVectors(w,this.p).multiplyScalar(1/dt);if(v.length()<7){const a=V3().subVectors(v,this.v).multiplyScalar(1/Math.max(dt,.016)),L=14,y=c.g.rotation.y+c.in.rotation.y,cs=Math.cos(y),sn=Math.sin(y);ax=clamp(a.x*cs-a.z*sn,-L,L);az=clamp(a.x*sn+a.z*cs,-L,L);ay=clamp(a.y,-L,L);this.v.copy(v)}else this.v.set(0,0,0)}
+    this.p=(this.p||V3()).copy(w);
+    /* 床に めりこまない */const low=w.y-(this.t.l+this.t.r[1])*k-c.g.position.y-c.in.position.y,need=clamp(this.up-low/k,0,.14);this.up+=(need-this.up)*Math.min(1,dt*14);this.h.position.y=this.y0+this.up;
+    /* 歩くと 足の運びに あわせて 左右に ふれる */const mv=clamp(c.sp/1.1),ph=c.ph*Math.PI,wk={bunny:.12,hamster:1.6}[this.kind]||.26;
+    const st=c.st,a0=clamp(-(st.br||0)*.8,-.35,.6)+Math.sin(ph*2)*wk*.55*mv,e0=clamp(-(st.bw||0)*.45,-.5,.5)+Math.sin(ph)*wk*mv,n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;
+    for(const b of this.b){for(let i=0;i<n;i++){b.va+=((a0-b.a)*b.k+(az-ay*.25)*5.5-b.va*4.2)*h;b.a+=b.va*h;b.ve+=((e0-b.e)*b.k*1.1-ax*5.5-b.ve*7.5)*h;b.e+=b.ve*h;b.vq+=(-b.q*210+ay*1.5-b.vq*6)*h;b.q+=b.vq*h}
+      b.a=clamp(b.a,-.75,.95);b.e=clamp(b.e,-.8,.8);b.q=clamp(b.q,-.22,.28);b.g.rotation.set(b.a,0,b.e);b.g.scale.set(1-b.q*.4,1+b.q,1-b.q*.4)}}
+}
+/* オスに する・メスに する。こうさぎは まだ 目立たない */
+function setMale(c,kind,opt,on){if(c.tama){c.tama.h.parent.remove(c.tama.h);c.tama=null}if(on&&TAMA[kind]&&!(kind==='bunny'&&!opt.age))c.tama=new Tama(c,kind,opt)}

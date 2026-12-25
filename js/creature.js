@@ -156,5 +156,5 @@ class Creature{
     if(B.tail)B.tail.rotation.set(Math.sin(T*1.6)*.04+s.tx,s.ty+Math.sin(T*1.2)*(S.wag||.03)+(this.wagK?Math.sin(T*15)*.5*this.wagK:0),0);
     if(B.wingL){B.wingL.rotation.z=s.wing;B.wingR.rotation.z=-s.wing}
     for(const e of this.eyes){const c=e.userData.s;e.scale.set(c[0],c[1]*Math.max(.07,s.eye),c[2]*lerp(.86,1,s.eye))}
-    if(this.nose)this.nose.scale.y=this.nose.userData.y*(1+Math.sin(T*(S.sniff||13))*.09)}
+    if(this.nose)this.nose.scale.y=this.nose.userData.y*(1+Math.sin(T*(S.sniff||13))*.09);if(this.tama)this.tama.step(dt)}
 }
