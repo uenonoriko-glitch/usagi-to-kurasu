@@ -118,13 +118,16 @@ class Creature{
   do(a,t=0){if(this.act!==a||t){this.act=a;this.at=0;this.dur=t}}
   /* 動き。目標の形へなめらかに近づける */
   update(dt,speed=0){this.T+=dt;this.at+=dt;if(this.dur&&this.at>this.dur){this.act='idle';this.dur=0}
-    this.sp+=(speed-this.sp)*Math.min(1,dt*9);const B=this.b,S=this.spec,T=this.T,at=this.at,mv=clamp(this.sp/1.2),P={by:0,bz:0,br:0,bx:0,bw:0,hx:0,hy:this.look,hz:0,hh:0,ex:0,ez:0,fl:0,fr:0,hl:0,hr:0,ft:0,bt:0,fz:0,ty:0,wing:0,up:0,spin:0,eye:1};
+    this.sp+=(speed-this.sp)*Math.min(1,dt*9);const B=this.b,S=this.spec,T=this.T,at=this.at,mv=clamp(this.sp/1.2),P={by:0,bz:0,br:0,bx:0,bw:0,hx:0,hy:this.look,hz:0,hh:0,ex:0,ez:0,fl:0,fr:0,hl:0,hr:0,ft:0,bt:0,fz:0,ty:0,wing:0,up:0,spin:0,eye:1,tx:0};
     this.ph+=dt*this.sp*(S.stride||3.2)/(S.scale||1)*.8;const ph=this.ph*Math.PI,br=Math.sin(T*2.6);P.by+=br*.004;P.hx+=Math.sin(T*.9)*.03+this.lookY;P.ez+=Math.sin(T*.7)*.02;
     const g=S.gait;
     if(mv>.02){if(g==='hop'){const u=Math.sin(ph),h=Math.max(0,u);P.by+=h*.2*mv;P.br+=(-Math.cos(ph)*.24)*mv;P.fl=P.fr=(Math.cos(ph)*.95)*mv;P.hl=P.hr=(-Math.cos(ph-.3)*.85)*mv;P.hx+=Math.cos(ph)*.16*mv;P.ex+=(-.3-Math.cos(ph-.7)*.3)*mv}
       else if(g==='waddle'){P.bw=Math.sin(ph)*.13*mv;P.hl=Math.sin(ph)*.6*mv;P.hr=-P.hl;P.by+=Math.abs(Math.cos(ph))*.015*mv;P.wing+=.12*mv}
-      else{const s=Math.sin(ph)*.55*mv;P.fl=s;P.fr=-s;P.hl=-s;P.hr=s;P.by+=Math.abs(Math.cos(ph))*.018*mv;P.hx+=Math.sin(ph*2)*.03*mv;P.ty+=Math.sin(ph)*.2*mv}}
-    const a=mv>.35&&!['binky','spin'].includes(this.act)?'':this.act,K=smooth(0,.35,at);
+      else{const s=Math.sin(ph)*.55*mv;P.fl=s;P.fr=-s;P.hl=-s;P.hr=s;P.by+=Math.abs(Math.cos(ph))*.018*mv;P.hx+=Math.sin(ph*2)*.03*mv;P.ty+=Math.sin(ph)*.2*mv;
+        /* 犬と猫は 速くなると かけ足。前足どうし、うしろ足どうしで けって とぶ */
+        const G=S.quad?smooth(1.5,2.3,this.sp):0;if(G){const u=ph*.8,c1=Math.cos(u);P.fl=lerp(P.fl,c1*.85,G);P.fr=lerp(P.fr,Math.cos(u-.35)*.85,G);P.hl=lerp(P.hl,-Math.cos(u-.5)*.85,G);P.hr=lerp(P.hr,-Math.cos(u-.8)*.85,G);P.br+=-Math.sin(u)*.13*G;P.by+=Math.max(0,Math.sin(u+.6))*.075*G;P.hx+=Math.sin(u)*.1*G}}}
+    if(this.low){P.by-=S.quad.L*.34;P.ft=P.bt=S.quad.L*.34;P.hh-=.05}
+    let a=mv>.35&&!['binky','spin','pounce'].includes(this.act)?'':this.act;const K=smooth(0,.35,at);if(S.quad&&a&&quadPose(this,P,a,K,T))a='';
     if(a==='loaf'||a==='sleep'){P.by-=(S.loaf??.06)*K;P.ft=(S.loaf??.06)*1.25*K;P.bt=(S.loaf??.06)*.95*K;P.fz=S.gait==='hop'?-.05*K:0;P.hh-=.05*K;P.ex-=.35*K;if(a==='sleep'){P.eye=.07;P.hx+=.16*K;P.hh-=.05*K;P.by+=Math.sin(T*1.5)*.006;P.hz+=.05}}
     if(a==='stand'){P.br-=1.02*K;P.by+=.1*K;P.hx+=.95*K;P.fl=P.fr=.75*K+Math.sin(T*1.3)*.05;P.hl=P.hr=1.0*K;P.bz-=.02*K;P.hy+=Math.sin(T*.8)*.35*K}
     if(a==='groom'){P.br-=.8*K;P.by+=.08*K;P.hl=P.hr=.8*K;P.hx+=1.05*K+Math.sin(T*9)*.08;P.fl=-1.0*K+Math.sin(T*9)*.28;P.fr=-1.0*K-Math.sin(T*9)*.28;P.eye=.35}
@@ -150,7 +153,7 @@ class Creature{
     B.head.position.set(0,o('head').y+s.hh,o('head').z);B.head.rotation.set(s.hx,s.hy,s.hz,'YXZ');
     const lg=(n,r,u,z=0)=>{if(B[n]){B[n].rotation.x=r;B[n].position.y=o(n).y+u;B[n].position.z=o(n).z+z}};lg('legFL',s.fl,s.ft,s.fz);lg('legFR',s.fr,s.ft,s.fz);lg('legBL',s.hl,s.bt);lg('legBR',s.hr,s.bt);
     if(B.earL){const tw=Math.sin(T*1.1)>.96?Math.sin(T*30)*.12:0;B.earL.rotation.set(s.ex+tw,0,s.ez);B.earR.rotation.set(s.ex*.92,0,-s.ez)}
-    if(B.tail)B.tail.rotation.set(Math.sin(T*1.6)*.04,s.ty+Math.sin(T*1.2)*(S.wag||.03),0);
+    if(B.tail)B.tail.rotation.set(Math.sin(T*1.6)*.04+s.tx,s.ty+Math.sin(T*1.2)*(S.wag||.03)+(this.wagK?Math.sin(T*15)*.5*this.wagK:0),0);
     if(B.wingL){B.wingL.rotation.z=s.wing;B.wingR.rotation.z=-s.wing}
     for(const e of this.eyes){const c=e.userData.s;e.scale.set(c[0],c[1]*Math.max(.07,s.eye),c[2]*lerp(.86,1,s.eye))}
     if(this.nose)this.nose.scale.y=this.nose.userData.y*(1+Math.sin(T*(S.sniff||13))*.09)}

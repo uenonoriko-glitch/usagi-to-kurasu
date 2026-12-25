@@ -70,7 +70,7 @@ const near=(p,q,a,b)=>smooth(b,a,dist3([Math.abs(p[0]),p[1],p[2]],q)),vary=(p,s=
 const ears2=I=>I.W('earL')+I.W('earR'),legsW=I=>I.W('legFL')+I.W('legFR')+I.W('legBL')+I.W('legBR');
 
 const KINDS={
-hamster(){const o=hex('#cf8c42'),w=hex('#fff6e8'),d=hex('#7a4d28');return{cell:.017,scale:.42,gait:'walk',stride:5,len:.07,den:88,loaf:.03,
+hamster(v){const[o,w,d]=({gray:['#9a979a','#fbf8f4','#55525a'],white:['#f1e6d8','#fffdf9','#cbb8a4']}[v]||['#cf8c42','#fff6e8','#7a4d28']).map(hex);return{cell:.017,scale:.42,gait:'walk',stride:5,len:.07,den:88,loaf:.03,
   prims:[E('body',[0,.27,-.08],[.27,.25,.33],0,.08),E('head',[0,.36,.22],[.2,.18,.19],0,.12),E('head',[.105,.3,.27],[.1,.09,.1],0,.06,1),E('head',[0,.33,.38],[.07,.06,.06],0,.06),E('earL',[.14,.54,.16],[.06,.068,.022],[-.2,.3,-.35],.03,1),E('earL',[.147,.545,.185],[.04,.047,.018],[-.2,.3,-.35],.015,1,{sub:1}),...legs4(.11,.14,-.2,.12,.05,.03,.025),E('tail',[0,.2,-.41],[.03,.03,.05],0,.03)],
   bones:bones4(.27,-.08,[0,.34,.12],[.12,.49,.16],[0,.2,-.37],.11,.14,-.2,.13),
   col(p,I){let c=mix3(o,d,.35*vary(p)+.4*smooth(.05,.02,Math.abs(p[0]))*smooth(.3,.9,I.n[1]));c=mix3(c,w,Math.max(smooth(.25,-.35,I.n[1]),near(p,[.1,.28,.3],.06,.15),near(p,[0,.31,.4],.06,.12),smooth(.09,.05,p[1])));if(ears2(I)>.5)c=mix3(c,PINK,I.sub<.014?.8:.2);return c},
@@ -142,7 +142,7 @@ function duck(a){const y=hex(a?'#fbf7ee':'#f6cf4f'),d=hex(a?'#e4d8c4':'#c98f2e')
   bones:{body:[null,[0,.24,-.05]],head:['body',a?[0,.42,.12]:[0,.39,.06]],tail:['body',[0,.3,-.26]],wingL:['body',[.15,.35,-.03]],wingR:['body',[-.15,.35,-.03]],legBL:['body',[.08,.13,-.02]],legBR:['body',[-.08,.13,-.02]]},
   col(p){return p[1]<.1?hex('#e8873a'):mix3(y,d,.6*vary(p,10))},fur(p,I){const e=a?[.08,.7,.24]:[.1,.53,.22];return p[1]<.1?.02:(1-.3*I.W('head'))*(1-.7*near(p,e,.02,.08))},
   eye:{o:a?[0,.695,.18]:[0,.52,.11],d:[.78,.12,.62],r:a?.022:.032,in:.35,fwd:.15},extra(k,on){const s=a?[0,.665,.27]:[0,.475,.25];for(const[dy,r]of[[.008,.017],[-.012,.012]]){const m=new THREE.Mesh(BALL,std('#e98a35',.45));m.scale.set(a?.045:.05,r,a?.085:.06);on('head',m,[0,s[1]+dy,s[2]+(a?.06:.03)]);m.rotation.x=.1}}}}
-const makeAnimal=(k,o)=>{const s=k==='bunny'?bunny(o):KINDS[k]();s.key=s.key||k;return new Creature(s)};
+const makeAnimal=(k,o)=>{const s=k==='bunny'?bunny(o):KINDS[k](o);s.key=s.key||k+(o&&typeof o==='string'?'-'+o:'');return new Creature(s)};
 
 /* なでる手：ほっそりした指と、ニットのそで口 */
 function handSpec(){const n=hex('#e98f98'),s1=hex('#e8ab8a'),s2=hex('#dc8f74'),tips=[],kn=[],F=[[-.062,.115,-.13,.2],[-.021,.135,-.03,.24],[.021,.13,.05,.225],[.058,.105,.16,.17]],
