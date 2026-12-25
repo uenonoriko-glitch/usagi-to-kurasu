@@ -128,7 +128,7 @@ class Creature{
     if(a==='loaf'||a==='sleep'){P.by-=(S.loaf??.06)*K;P.ft=(S.loaf??.06)*1.25*K;P.bt=(S.loaf??.06)*.95*K;P.fz=S.gait==='hop'?-.05*K:0;P.hh-=.05*K;P.ex-=.35*K;if(a==='sleep'){P.eye=.07;P.hx+=.16*K;P.hh-=.05*K;P.by+=Math.sin(T*1.5)*.006;P.hz+=.05}}
     if(a==='stand'){P.br-=1.02*K;P.by+=.1*K;P.hx+=.95*K;P.fl=P.fr=.75*K+Math.sin(T*1.3)*.05;P.hl=P.hr=1.0*K;P.bz-=.02*K;P.hy+=Math.sin(T*.8)*.35*K}
     if(a==='groom'){P.br-=.8*K;P.by+=.08*K;P.hl=P.hr=.8*K;P.hx+=1.05*K+Math.sin(T*9)*.08;P.fl=-1.0*K+Math.sin(T*9)*.28;P.fr=-1.0*K-Math.sin(T*9)*.28;P.eye=.35}
-    if(a==='flop'){P.bw=1.3*K;P.by-=.1*K;P.hy+=.2;P.eye=.1;P.hl=P.hr=-.5*K;P.fl=P.fr=-.4*K}
+    if(a==='flop'){P.bw=1.3*K;P.by-=(S.flop??.1)*K;P.hy+=.2;P.eye=.1;P.hl=P.hr=-.5*K;P.fl=P.fr=-.4*K}
     if(a==='eat'){P.hx+=(.42+Math.sin(T*13)*.035)*K;P.hh-=.07*K;P.br+=.08*K}
     if(a==='sniff'){P.hx+=(.12+Math.sin(T*8)*.06)*K;P.hy+=Math.sin(T*2)*.18}
     if(a==='dig'){const s=Math.sin(T*24);P.br+=.28*K;P.fl=s*.8;P.fr=-s*.8;P.hx+=.35*K;P.by+=Math.abs(s)*.01}
